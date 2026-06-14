@@ -1,0 +1,21 @@
+# 秘密情報（絶対にコミットしない）
+.env
+*.token
+*.key
+
+# 生成データ（再生成可能・公開不要）
+gravity.db
+*.db
+*.sqlite
+reports/
+
+# Python
+__pycache__/
+*.pyc
+*.pyo
+.venv/
+venv/
+
+# OS
+.DS_Store
+Thumbs.db

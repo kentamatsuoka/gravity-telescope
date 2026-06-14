@@ -1,0 +1,4 @@
+# Gravity Telescope は標準ライブラリのみで動く（外部依存ゼロ）。
+# requests / python-dotenv は不要。urllib + sqlite3(標準) を使用。
+# 将来 AI要約に Anthropic SDK を使うなら下を有効化:
+# anthropic

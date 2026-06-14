@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>🔭 Gravity Telescope</title>
+<style>
+  :root{
+    --bg:#070a16; --bg2:#0d1226; --card:#121831; --line:#222a48;
+    --txt:#e7ecff; --dim:#8a93b8; --accent:#7aa2ff; --gold:#ffd166;
+    --anom:#ff5d8f; --green:#39d98a;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:
+      radial-gradient(1200px 700px at 80% -10%, #1a2350 0%, transparent 60%),
+      radial-gradient(900px 600px at -10% 10%, #16204a 0%, transparent 55%),
+      var(--bg);
+    color:var(--txt);font-family:"Segoe UI",system-ui,sans-serif;line-height:1.5}
+  .stars{position:fixed;inset:0;z-index:-1;opacity:.5;background-image:
+      radial-gradient(1px 1px at 20% 30%,#fff,transparent),
+      radial-gradient(1px 1px at 70% 60%,#cfe,transparent),
+      radial-gradient(1px 1px at 40% 80%,#fff,transparent),
+      radial-gradient(1px 1px at 90% 20%,#bcd,transparent),
+      radial-gradient(1px 1px at 55% 15%,#fff,transparent)}
+  header{padding:26px 28px 14px}
+  h1{margin:0;font-size:26px;letter-spacing:.5px}
+  .thesis{color:var(--dim);margin-top:4px;font-size:13px}
+  main{max-width:1080px;margin:0 auto;padding:0 20px 60px}
+  .bar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:14px 0 22px}
+  .chip{background:var(--card);border:1px solid var(--line);border-radius:10px;
+    padding:8px 12px;font-size:13px}
+  .chip b{color:var(--accent);font-size:16px}
+  .chip.anom b{color:var(--anom)}
+  button{cursor:pointer;border:none;border-radius:10px;padding:10px 18px;font-size:14px;
+    font-weight:600;color:#06122e;background:linear-gradient(180deg,#9db8ff,#6f9bff);
+    box-shadow:0 4px 16px rgba(110,150,255,.35)}
+  button:disabled{opacity:.55;cursor:default}
+  .ghost{background:transparent;color:var(--dim);border:1px solid var(--line);box-shadow:none;font-weight:500}
+  .updated{color:var(--dim);font-size:12px;margin-left:auto}
+  h2{font-size:16px;margin:26px 0 10px;border-left:3px solid var(--accent);padding-left:10px}
+  .empty{background:var(--card);border:1px dashed var(--line);border-radius:14px;
+    padding:40px;text-align:center;color:var(--dim)}
+  .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:12px}
+  .mcard{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px}
+  .mcard.anom{border-color:var(--anom);box-shadow:0 0 0 1px rgba(255,93,143,.25)}
+  .repo{font-weight:700;font-size:15px;word-break:break-all}
+  .repo a{color:var(--txt);text-decoration:none}
+  .repo a:hover{color:var(--accent)}
+  .badge{display:inline-block;font-size:11px;padding:2px 7px;border-radius:20px;margin-left:6px;vertical-align:middle}
+  .b-anom{background:rgba(255,93,143,.18);color:var(--anom);border:1px solid var(--anom)}
+  .b-birth{background:rgba(255,209,102,.16);color:var(--gold);border:1px solid #6b5a1f}
+  .b-new{background:rgba(57,217,138,.14);color:var(--green);border:1px solid #1f5b40}
+  .mcard small{color:var(--dim)}
+  .devs{margin-top:8px;font-size:12px;color:var(--dim)}
+  .devs span{color:#cdd6ff}
+  table{width:100%;border-collapse:collapse;font-size:13px}
+  .row{display:flex;align-items:center;gap:12px;padding:11px 12px;border:1px solid var(--line);
+    border-radius:12px;background:var(--card);margin-bottom:8px}
+  .row.anom{border-color:rgba(255,93,143,.5)}
+  .rank{width:26px;color:var(--dim);text-align:right;font-variant-numeric:tabular-nums}
+  .rmain{flex:1;min-width:0}
+  .rmain .repo{font-size:14px}
+  .meterwrap{flex:1.2;max-width:260px}
+  .meter{height:8px;border-radius:6px;background:#1b2240;overflow:hidden}
+  .meter > i{display:block;height:100%;background:linear-gradient(90deg,#6f9bff,#b98bff)}
+  .gval{font-weight:700;color:var(--gold);width:64px;text-align:right;font-variant-numeric:tabular-nums}
+  .delta{font-size:11px;margin-left:6px}
+  .up{color:var(--green)} .down{color:var(--anom)} .new{color:var(--accent)}
+  .spark{width:80px;height:22px}
+  .meta{font-size:11px;color:var(--dim);margin-top:3px}
+  .runs td,.runs th{padding:6px 10px;border-bottom:1px solid var(--line);text-align:left}
+  .runs th{color:var(--dim);font-weight:500}
+  #log{white-space:pre-wrap;font-family:ui-monospace,Consolas,monospace;font-size:11px;
+    color:var(--dim);background:#0a0f22;border:1px solid var(--line);border-radius:10px;
+    padding:10px;margin-top:10px;max-height:160px;overflow:auto;display:none}
+</style>
+</head>
+<body>
+<div class="stars"></div>
+<header>
+  <h1>🔭 Gravity Telescope <span style="font-size:13px;color:var(--dim)">未来観測機</span></h1>
+  <div class="thesis">人を追うな、移動を追え。組織を追うな、重力を追え。</div>
+</header>
+<main>
+  <div class="bar">
+    <button id="scanBtn" onclick="startScan()">🛰 今すぐ観測</button>
+    <label class="chip" style="cursor:pointer"><input type="checkbox" id="notify"> Telegram通知も送る</label>
+    <span id="scanState" class="chip ghost" style="display:none"></span>
+    <span class="updated" id="updated"></span>
+  </div>
+  <div id="chips" class="bar"></div>
+  <pre id="log"></pre>
+
+  <div id="content"></div>
+</main>
+
+<script>
+const $ = s => document.querySelector(s);
+let polling = null;
+
+function fmtDelta(d){
+  if(d===null||d===undefined) return '<span class="delta new">(新規観測)</span>';
+  if(d>0) return `<span class="delta up">▲${d}</span>`;
+  if(d<0) return `<span class="delta down">▼${Math.abs(d)}</span>`;
+  return '<span class="delta">±0</span>';
+}
+function spark(vals){
+  if(!vals||vals.length<2) return '';
+  const w=80,h=22,mn=Math.min(...vals),mx=Math.max(...vals),rng=(mx-mn)||1;
+  const pts=vals.map((v,i)=>`${(i/(vals.length-1))*w},${h-2-((v-mn)/rng)*(h-4)}`).join(' ');
+  return `<svg class="spark" viewBox="0 0 ${w} ${h}"><polyline fill="none" stroke="#7aa2ff" stroke-width="1.5" points="${pts}"/></svg>`;
+}
+function devList(arr,n=5){
+  if(!arr||!arr.length) return 'なし';
+  const s=arr.slice(0,n).map(d=>`<span>${d}</span>`).join(', ');
+  return s + (arr.length>n?' …':'');
+}
+
+async function load(){
+  const st = await (await fetch('/api/state')).json();
+  $('#updated').textContent = st.latest ? ('最終観測: '+st.latest) : '';
+  if(st.empty){
+    $('#chips').innerHTML='';
+    $('#content').innerHTML = `<div class="empty">${st.msg}</div>`;
+    return;
+  }
+  const t=st.totals;
+  $('#chips').innerHTML = `
+    <span class="chip">候補 <b>${t.candidates}</b></span>
+    <span class="chip">新規移住 <b>${t.migrations}</b></span>
+    <span class="chip anom">⚡重力異常 <b>${t.anomalies}</b></span>
+    <span class="chip">観測dev <b>${t.devs}</b></span>
+    <span class="chip">events <b>${t.events}</b></span>`;
+
+  let html = '<h2>🚀 新規移住イベント（前回観測以降に動いた優秀dev）</h2>';
+  if(st.migrations.length){
+    html += '<div class="grid">';
+    for(const c of st.migrations){
+      html += `<div class="mcard ${c.anomaly?'anom':''}">
+        <div class="repo"><a href="${c.url}" target="_blank">${c.repo}</a>
+          ${c.anomaly?'<span class="badge b-anom">⚡異常</span>':''}
+          ${c.birth_devs.length?'<span class="badge b-birth">🌱新設</span>':''}
+        </div>
+        <div class="meta">${c.desc?c.desc:'(説明なし)'}</div>
+        <div class="meta">G=<b style="color:var(--gold)">${c.gravity}</b> ${fmtDelta(c.delta)}
+           ・★${c.stars??'?'} ・収束${c.distinct}人 ・events${c.events}</div>
+        <div class="devs">🚶移住: <span class="b-new" style="padding:0">${devList(c.new_devs)}</span></div>
+      </div>`;
+    }
+    html += '</div>';
+  } else {
+    html += `<div class="empty">今回は新規移住なし。これを基準点に、次回から差分を観測します。</div>`;
+  }
+
+  html += '<h2>🌌 重力ランキング</h2>';
+  const max = st.candidates.length? st.candidates[0].gravity||1 : 1;
+  st.candidates.forEach((c,i)=>{
+    const w = Math.max(3, Math.round((c.gravity/max)*100));
+    html += `<div class="row ${c.anomaly?'anom':''}">
+      <div class="rank">${i+1}</div>
+      <div class="rmain">
+        <div class="repo"><a href="${c.url}" target="_blank">${c.repo}</a>
+          ${c.anomaly?'<span class="badge b-anom">⚡</span>':''}
+          ${c.birth_devs.length?'<span class="badge b-birth">🌱</span>':''}</div>
+        <div class="meta">収束${c.distinct}人: ${devList(c.top_devs,4)} ・★${c.stars??'?'} ・静けさ${c.quiet??'?'}</div>
+      </div>
+      <div class="meterwrap"><div class="meter"><i style="width:${w}%"></i></div></div>
+      ${spark(st.history[c.repo])}
+      <div class="gval">${c.gravity}${fmtDelta(c.delta)}</div>
+    </div>`;
+  });
+
+  html += '<h2>🛰 観測履歴</h2><table class="runs"><tr><th>時刻(UTC)</th><th>dev</th><th>repo</th><th>events</th></tr>';
+  for(const r of st.runs){
+    html += `<tr><td>${r.run_ts}</td><td>${r.devs}</td><td>${r.repos}</td><td>${r.events}</td></tr>`;
+  }
+  html += '</table>';
+  $('#content').innerHTML = html;
+}
+
+async function startScan(){
+  const notify = $('#notify').checked;
+  const r = await (await fetch('/api/scan',{method:'POST',headers:{'Content-Type':'application/json'},
+    body:JSON.stringify({notify})})).json();
+  if(!r.ok){ alert(r.msg); return; }
+  watchScan();
+}
+function watchScan(){
+  $('#scanBtn').disabled=true;
+  $('#scanState').style.display='inline-block';
+  $('#log').style.display='block';
+  if(polling) clearInterval(polling);
+  polling = setInterval(async ()=>{
+    const s = await (await fetch('/api/scan/status')).json();
+    $('#log').textContent = s.log || '観測中…';
+    if(s.running){
+      $('#scanState').textContent = '🛰 観測中…';
+    } else {
+      $('#scanState').textContent = '✅ 観測完了';
+      $('#scanBtn').disabled=false;
+      clearInterval(polling); polling=null;
+      load();
+      setTimeout(()=>{$('#scanState').style.display='none';}, 4000);
+    }
+  }, 2500);
+}
+
+load();
+setInterval(()=>{ if(!polling) load(); }, 20000);  // アイドル時20s毎に再読込
+</script>
+</body>
+</html>
